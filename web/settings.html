@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>스마트세이버 설정</title>
+  <style>
+    @font-face {
+      font-family: "Pretendard Variable";
+      font-weight: 45 920;
+      font-style: normal;
+      font-display: swap;
+      src: url("assets/fonts/PretendardVariable.woff2") format("woff2-variations"),
+           url("assets/fonts/PretendardVariable.woff2") format("woff2");
+    }
+
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1222;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f8fafc;
+      --sub: #cbd5e1;
+      --muted: #94a3b8;
+      --accent: #fbbf24;
+      --accent-2: #38bdf8;
+      --danger: #fb7185;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Pretendard Variable", "Pretendard", "SUIT", "Malgun Gothic", "Segoe UI", sans-serif;
+      background: linear-gradient(155deg, #0b1120 0%, #172554 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 24px 86px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .header h1 {
+      font-size: 1.38rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header p {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .win-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--sub);
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .win-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .install-btn {
+      background: rgba(16, 185, 129, 0.2);
+      color: #a7f3d0;
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .install-btn:hover {
+      background: rgba(16, 185, 129, 0.34);
+      color: #fff;
+    }
+
+    .install-btn.installed {
+      background: rgba(56, 189, 248, 0.14);
+      color: #bae6fd;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .install-btn.installed:hover {
+      background: rgba(244, 63, 94, 0.24);
+      color: #fecdd3;
+      border-color: rgba(244, 63, 94, 0.6);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 296px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .card {
+      background: rgba(30, 41, 59, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px 16px;
+      backdrop-filter: blur(12px);
+    }
+
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Preview Card */
+    .preview-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: radial-gradient(circle at 50% 38%, #312e81 0%, #0f172a 100%);
+      border-radius: 16px;
+      padding: 10px 10px 9px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 9px;
+    }
+
+    .preview-bubble {
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 8px;
+      line-height: 1.35;
+      width: 100%;
+    }
+
+    .preview-svg-wrap {
+      width: 108px;
+      height: 108px;
+      animation: floatMini 2.8s ease-in-out infinite;
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.32));
+    }
+
+    @keyframes floatMini {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .poke-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .poke-img {
+      display: block;
+      width: 90%;
+      height: 90%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .poke-stage.style-pixel .poke-img {
+      width: auto;
+      height: auto;
+      min-width: 54%;
+      max-width: 82%;
+      max-height: 82%;
+      image-rendering: pixelated;
+    }
+
+    .poke-prop-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .preview-poke-meta {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--sub);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 4px 6px;
+    }
+
+    .preview-poke-meta > span {
+      white-space: nowrap;
+    }
+
+    .preview-poke-meta .num {
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .preview-poke-meta .badge-hourly {
+      background: rgba(56, 189, 248, 0.22);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #bae6fd;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      white-space: nowrap;
+    }
+
+    /* Segmented Toggles */
+    .seg-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: 11px;
+      margin-bottom: 8px;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 6px 5px;
+      color: var(--muted);
+      font-size: 0.77rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+      font-family: inherit;
+    }
+
+    .seg-btn:hover { color: #fff; }
+
+    .seg-btn.active {
+      background: rgba(251, 191, 36, 0.18);
+      border-color: rgba(251, 191, 36, 0.75);
+      color: #fff;
+    }
+
+    .seg-btn.active-blue {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: rgba(56, 189, 248, 0.75);
+      color: #fff;
+    }
+
+    /* Pokedex Open Button & Quick Favorites */
+    .pokedex-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(99, 102, 241, 0.18));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 12px;
+      padding: 7px 10px;
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 7px;
+      font-family: inherit;
+    }
+
+    .pokedex-trigger:hover {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(99, 102, 241, 0.28));
+      transform: translateY(-1px);
+    }
+
+    .pokedex-trigger-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .pokedex-trigger-thumb {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+      flex-shrink: 0;
+      image-rendering: pixelated;
+    }
+
+    .pokedex-trigger-text {
+      text-align: left;
+      min-width: 0;
+    }
+
+    .pokedex-trigger-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .pokedex-trigger-sub {
+      font-size: 0.72rem;
+      color: #bae6fd;
+      margin-top: 1px;
+    }
+
+    .pokedex-trigger-arrow {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #7dd3fc;
+      flex-shrink: 0;
+    }
+
+    .quick-favs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+
+    .fav-btn {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 4px;
+      color: var(--sub);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.16s;
+      font-family: inherit;
+    }
+
+    .fav-btn:hover { background: rgba(51, 65, 85, 0.85); color: #fff; }
+    .fav-btn.active {
+      border-color: var(--accent);
+      background: rgba(251, 191, 36, 0.16);
+      color: #fff;
+    }
+
+    .fav-btn img {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+
+    .hourly-panel {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+    }
+
+    .hourly-panel p {
+      font-size: 0.77rem;
+      line-height: 1.48;
+      color: var(--sub);
+      margin-bottom: 9px;
+    }
+
+    .hourly-reroll-btn {
+      width: 100%;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #e0f2fe;
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s;
+      font-family: inherit;
+    }
+
+    .hourly-reroll-btn:hover {
+      background: rgba(56, 189, 248, 0.3);
+      color: #fff;
+    }
+
+    .hidden { display: none !important; }
+
+    .sub-label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .mood-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .mood-pill {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      color: var(--sub);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 6.5px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s;
+      font-family: inherit;
+    }
+
+    .mood-pill.active, .mood-pill:hover {
+      border-color: var(--accent-2);
+      color: #fff;
+      background: rgba(56, 189, 248, 0.2);
+    }
+
+    /* Form Controls */
+    .form-section + .form-section {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .field:last-child { margin-bottom: 0; }
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--sub);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .time-24h {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .time-24h.warn {
+      color: var(--danger);
+      font-weight: 800;
+    }
+
+    .time-warn-box {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: -4px 0 10px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(244, 63, 94, 0.16);
+      border: 1px solid rgba(244, 63, 94, 0.48);
+      color: #fecdd3;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .time-warn-box.show {
+      display: flex;
+    }
+
+    .time-fix-btn {
+      flex-shrink: 0;
+      background: rgba(244, 63, 94, 0.28);
+      border: 1px solid rgba(244, 63, 94, 0.65);
+      color: #fff;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .time-fix-btn:hover {
+      background: rgba(244, 63, 94, 0.45);
+    }
+
+    input[type="time"],
+    input[type="text"],
+    input[type="search"],
+    input[type="number"],
+    select {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: #fff;
+      padding: 9px 11px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent-2);
+    }
+
+    .day-chips {
+      display: flex;
+      gap: 5px;
+      flex-wrap: nowrap;
+    }
+
+    .day-chip {
+      width: 33px;
+      height: 32px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .day-chip.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--accent-2);
+      color: #fff;
+    }
+
+    .toggles {
+      display: flex;
+      gap: 12px 18px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .toggle-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--sub);
+      cursor: pointer;
+    }
+
+    .toggle-item input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+    }
+
+    /* Fixed Action Footer */
+    .footer-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(11, 17, 32, 0.94);
+      border-top: 1px solid var(--border);
+      padding: 13px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      backdrop-filter: blur(12px);
+      z-index: 20;
+    }
+
+    .footer-left, .footer-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 10px 18px;
+      border-radius: 11px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.12s, opacity 0.2s;
+      font-family: inherit;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #0f172a;
+    }
+
+    .btn-preview {
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #ffffff;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--sub);
+      border: 1px solid var(--border);
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: #10b981;
+      color: #fff;
+      font-size: 0.86rem;
+      font-weight: 800;
+      padding: 9px 18px;
+      border-radius: 999px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s ease;
+      z-index: 120;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Pokedex Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .pokedex-modal {
+      width: min(820px, 95vw);
+      height: min(640px, 88vh);
+      background: linear-gradient(160deg, #111c36 0%, #0b1222 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+    }
+
+    .pokedex-head {
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pokedex-head-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .pokedex-head h2 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pokedex-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pokedex-search-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pokedex-search-row input {
+      flex: 1;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+
+    .pokedex-count {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .type-filters {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: thin;
+    }
+
+    .type-chip {
+      flex: 0 0 auto;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border);
+      color: var(--sub);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+
+    .type-chip:hover { color: #fff; border-color: rgba(255, 255, 255, 0.35); }
+    .type-chip.active {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: var(--accent-2);
+      color: #fff;
+    }
+
+    .pokedex-grid-wrap {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 18px 18px;
+    }
+
+    .pokedex-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 10px;
+    }
+
+    .poke-card {
+      background: rgba(30, 41, 59, 0.65);
+      border: 1.5px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 9px 8px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.16s;
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    .poke-card:hover {
+      background: rgba(51, 65, 85, 0.82);
+      border-color: rgba(56, 189, 248, 0.55);
+      transform: translateY(-2px);
+    }
+
+    .poke-card.selected {
+      background: rgba(251, 191, 36, 0.16);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.4);
+    }
+
+    .poke-card-num {
+      align-self: flex-start;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .poke-card-img-box {
+      width: 66px;
+      height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .poke-card-img {
+      max-width: 64px;
+      max-height: 64px;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+
+    .poke-card-name {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #fff;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .poke-card-types {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .poke-type-tag {
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      color: var(--sub);
+    }
+
+    .pokedex-empty {
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast">설정이 저장되었습니다! ✨</div>
+
+  <div class="header">
+    <div>
+      <h1>⚡ 스마트세이버 설정</h1>
+      <p>1세대 포켓몬 151마리 중 파트너를 고르거나 매번 랜덤 출근으로 꾸며보세요</p>
+    </div>
+    <div class="header-actions">
+      <button class="install-btn" id="btnInstallToggle" title="윈도우 기본 화면 보호기로 등록하고 Ctrl+Alt+0 즉시 잠금 단축키를 생성합니다">📥 화면보호기 설치</button>
+      <button class="win-btn" id="btnWinSettings">🖥️ 윈도우 설정</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- Left Column: Character Mode, Pokedex & Live Mood Preview -->
+    <div class="card">
+      <div class="card-title">🎨 포켓몬 파트너 & 미리보기</div>
+
+      <div class="preview-box">
+        <div class="preview-bubble" id="previewBubble">카페인 수혈 중... 오전만 잘 버텨보자! ☕</div>
+        <div class="preview-svg-wrap" id="previewSvgWrap"></div>
+        <div class="preview-poke-meta" id="previewPokeMeta"></div>
+      </div>
+
+      <span class="sub-label">포켓몬 출현 방식</span>
+      <div class="seg-toggle" id="modeToggle">
+        <button type="button" class="seg-btn" data-mode="fixed">📖 도감에서 선택</button>
+        <button type="button" class="seg-btn" data-mode="random">🎲 매번 랜덤</button>
+      </div>
+
+      <!-- Fixed Mode Controls -->
+      <div id="fixedModePanel">
+        <button type="button" class="pokedex-trigger" id="btnOpenPokedex">
+          <span class="pokedex-trigger-left">
+            <img class="pokedex-trigger-thumb" id="selectedThumb" src="" alt="" />
+            <span class="pokedex-trigger-text">
+              <div class="pokedex-trigger-title" id="selectedTitle">#025 피카츄</div>
+              <div class="pokedex-trigger-sub">1세대 도감 151종에서 선택</div>
+            </span>
+          </span>
+          <span class="pokedex-trigger-arrow">도감 열기 ›</span>
+        </button>
+
+        <div class="quick-favs" id="quickFavs"></div>
+      </div>
+
+      <!-- Random Mode Controls -->
+      <div id="randomModePanel" class="hourly-panel hidden">
+        <p>화면 보호기가 실행될 때마다 1세대 151마리 중 새로운 포켓몬이 랜덤으로 출근합니다!</p>
+        <button type="button" class="hourly-reroll-btn" id="btnRerollPreview">🎲 다른 랜덤 포켓몬 미리보기</button>
+      </div>
+
+      <span class="sub-label">상황별 소품 테스트</span>
+      <div class="mood-pills" id="moodPills">
+        <button type="button" class="mood-pill active" data-mood="morning">☕ 오전</button>
+        <button type="button" class="mood-pill" data-mood="pre_lunch">🍱 점심임박</button>
+        <button type="button" class="mood-pill" data-mood="lunch">😋 점심</button>
+        <button type="button" class="mood-pill" data-mood="afternoon">💻 오후</button>
+        <button type="button" class="mood-pill" data-mood="almost_done">⚡ 퇴근임박</button>
+        <button type="button" class="mood-pill" data-mood="after_work">🎉 퇴근!</button>
+        <button type="button" class="mood-pill" data-mood="weekend">🛋️ 주말</button>
+      </div>
+    </div>
+
+    <!-- Right Column: Schedule & Display Options -->
+    <div class="card">
+      <div class="form-section">
+        <div class="card-title">⏰ 출퇴근 · 점심 일정</div>
+        <div class="row-2">
+          <div class="field">
+            <label for="workStart"><span>출근 시간</span><span class="time-24h" id="hintWorkStart">09:00</span></label>
+            <input type="time" id="workStart" value="09:00" />
+          </div>
+          <div class="field">
+            <label for="workEnd"><span>퇴근 시간</span><span class="time-24h" id="hintWorkEnd">18:00</span></label>
+            <input type="time" id="workEnd" value="18:00" />
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="lunchStart"><span>점심 시작</span><span class="time-24h" id="hintLunchStart">12:00</span></label>
+            <input type="time" id="lunchStart" value="12:00" />
+          </div>
+          <div class="field">
+            <label for="lunchEnd"><span>점심 종료</span><span class="time-24h" id="hintLunchEnd">13:00</span></label>
+            <input type="time" id="lunchEnd" value="13:00" />
+          </div>
+        </div>
+        <div class="time-warn-box" id="lunchWarnBox">
+          <span id="lunchWarnText"></span>
+          <button type="button" class="time-fix-btn" id="btnFixLunchAm"></button>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>근무 요일</label>
+            <div class="day-chips" id="dayChips">
+              <button type="button" class="day-chip" data-day="1">월</button>
+              <button type="button" class="day-chip" data-day="2">화</button>
+              <button type="button" class="day-chip" data-day="3">수</button>
+              <button type="button" class="day-chip" data-day="4">목</button>
+              <button type="button" class="day-chip" data-day="5">금</button>
+              <button type="button" class="day-chip" data-day="6">토</button>
+              <button type="button" class="day-chip" data-day="0">일</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="payday">월급날 (31=매월 말일, 0=표시안함)</label>
+            <input type="number" id="payday" min="0" max="31" value="31" />
+          </div>
+        </div>
+        <div class="toggles">
+          <label class="toggle-item">
+            <input type="checkbox" id="checkHolidays" checked />
+            <span>대한민국 공휴일(대체공휴일) 반영</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="adjustPaydayToBizDay" checked />
+            <span>월급날 휴일 시 직전 영업일로 보정</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="card-title">✨ 화면 스타일 & 개인화</div>
+        <div class="row-2">
+          <div class="field">
+            <label for="theme">배경 테마</label>
+            <select id="theme">
+              <option value="auto">자동 (기본)</option>
+              <option value="dark">코지 다크 (별빛 밤하늘)</option>
+              <option value="sunset">퇴근 노을 (오렌지·퍼플)</option>
+              <option value="cream">파스텔 크림 (밝은 톤)</option>
+              <option value="neon">네온 사이버</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="secondaryMode">보조 모니터 표시</label>
+            <select id="secondaryMode">
+              <option value="mini">미니 시계 + 퇴근 카운트다운</option>
+              <option value="same">주 모니터와 동일하게</option>
+              <option value="blank">어두운 화면 (절전)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="nickname">닉네임</label>
+            <input type="text" id="nickname" placeholder="예: 김대리" maxlength="20" />
+          </div>
+          <div class="field">
+            <label for="customMessage">나만의 고정 문구 (선택)</label>
+            <input type="text" id="customMessage" placeholder="예: 오늘도 퇴근 기원! 6시 땡!" maxlength="60" />
+          </div>
+        </div>
+        <div class="toggles">
+
+          <label class="toggle-item">
+            <input type="checkbox" id="showConfetti" checked />
+            <span>퇴근/주말 폭죽 효과</span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full Gen 1 Pokedex Modal -->
+  <div class="modal-backdrop" id="pokedexModal" role="dialog" aria-modal="true" aria-label="1세대 포켓몬 도감">
+    <div class="pokedex-modal">
+      <div class="pokedex-head">
+        <div class="pokedex-head-top">
+          <h2>📖 1세대 포켓몬 도감 (관동지방 #001~#151)</h2>
+          <div class="pokedex-head-actions">
+            <button type="button" class="win-btn" id="btnModalRandom">🎲 랜덤 뽑기</button>
+            <button type="button" class="win-btn" id="btnClosePokedex">✕ 닫기</button>
+          </div>
+        </div>
+        <div class="pokedex-search-row">
+          <input type="search" id="pokedexSearch" placeholder="포켓몬 이름(한글/영문) 또는 번호 검색... 예: 피카츄, 094, 리자몽" autocomplete="off" />
+          <span class="pokedex-count" id="pokedexCount">151마리</span>
+        </div>
+        <div class="type-filters" id="typeFilters"></div>
+      </div>
+      <div class="pokedex-grid-wrap" id="pokedexGridWrap">
+        <div class="pokedex-grid" id="pokedexGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bar">
+    <div class="footer-left">
+      <select id="previewMoodSelect" style="padding: 8px 10px; font-size: 0.82rem;">
+        <option value="">현재 시간으로 미리보기</option>
+        <option value="morning">☕ 오전 근무 체험</option>
+        <option value="pre_lunch">🍱 점심 임박 체험</option>
+        <option value="almost_done">⚡ 퇴근 14분 전 체험</option>
+        <option value="after_work">🎉 퇴근 폭죽 체험</option>
+        <option value="weekend">🛋️ 주말 모드 체험</option>
+      </select>
+      <button class="btn btn-preview" id="btnPreview">▶ 전체화면 미리보기</button>
+      <button class="btn btn-ghost" id="btnLockRun" title="화면보호기 실행 후 해제 시 Windows 자동 잠금">🔒 즉시 잠금</button>
+    </div>
+    <div class="footer-right">
+      <button class="btn btn-ghost" id="btnClose">닫기</button>
+      <button class="btn btn-primary" id="btnSave">💾 저장하기</button>
+    </div>
+  </div>
+
+  <script src="pokedex.js"></script>
+  <script src="characters.js"></script>
+  <script>
+    (function () {
+      const pokedex = window.SmartSaverPokedex;
+      const chars = window.SmartSaverCharacters;
+
+      const cfg = Object.assign({
+        workStart: "09:00",
+        workEnd: "18:00",
+        lunchStart: "12:00",
+        lunchEnd: "13:00",
+        payday: 31,
+        character: "pikachu",
+        characterMode: "fixed",
+        pokemonId: 25,
+        spriteStyle: "pixel",
+        theme: "auto",
+        nickname: "직장인",
+        customMessage: "",
+        secondaryMode: "mini",
+        showSeconds: true,
+        showConfetti: true,
+        checkHolidays: true,
+        adjustPaydayToBizDay: true,
+        workDays: [1, 2, 3, 4, 5]
+      }, window.__SMARTSAVER_CONFIG__ || {});
+
+      const QUICK_FAV_IDS = [25, 4, 7, 1, 133, 143];
+      const TYPE_FILTER_ORDER = [
+        "all", "electric", "fire", "water", "grass", "normal",
+        "psychic", "ghost", "dragon", "flying", "poison",
+        "fighting", "rock", "ground", "bug", "ice", "fairy", "steel"
+      ];
+
+      let characterMode = (cfg.characterMode === "random" || cfg.characterMode === "hourly") ? "random" : "fixed";
+      let selectedPokemonId = pokedex.getById(cfg.pokemonId || 25).id;
+      let randomPreviewId = pokedex.getRandomId();
+      let previewMood = "morning";
+      let workDays = new Set(Array.isArray(cfg.workDays) ? cfg.workDays : [1, 2, 3, 4, 5]);
+      let activeTypeFilter = "all";
+
+      // Populate form
+      document.getElementById("workStart").value = cfg.workStart;
+      document.getElementById("workEnd").value = cfg.workEnd;
+      document.getElementById("lunchStart").value = cfg.lunchStart;
+      document.getElementById("lunchEnd").value = cfg.lunchEnd;
+      document.getElementById("payday").value = cfg.payday;
+      document.getElementById("theme").value = cfg.theme;
+      document.getElementById("secondaryMode").value = cfg.secondaryMode;
+      document.getElementById("nickname").value = cfg.nickname || "";
+      document.getElementById("customMessage").value = cfg.customMessage || "";
+
+      document.getElementById("showConfetti").checked = !!cfg.showConfetti;
+      document.getElementById("checkHolidays").checked = cfg.checkHolidays !== false;
+      document.getElementById("adjustPaydayToBizDay").checked = cfg.adjustPaydayToBizDay !== false;
+
+      function getPreviewPokemonId() {
+        return characterMode === "random" ? randomPreviewId : selectedPokemonId;
+      }
+
+      function renderQuickFavs() {
+        const wrap = document.getElementById("quickFavs");
+        wrap.innerHTML = "";
+        QUICK_FAV_IDS.forEach(function (id) {
+          const p = pokedex.getById(id);
+          const urls = pokedex.getSpriteUrls(id);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "fav-btn" + (selectedPokemonId === id ? " active" : "");
+          btn.dataset.id = String(id);
+          btn.innerHTML =
+            '<img src="' + urls.local + '" alt="' + p.name + '" ' +
+            'onerror="if(!this.dataset.t){this.dataset.t=1;this.src=\'' + urls.remote + '\';}" />' +
+            '<span>' + p.name + '</span>';
+          btn.addEventListener("click", function () {
+            selectedPokemonId = id;
+            characterMode = "fixed";
+            updateAllPreviewUI();
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      function updateAllPreviewUI() {
+        const activeId = getPreviewPokemonId();
+        const p = pokedex.getById(activeId);
+        const typeStr = p.types.map(function (t) {
+          const m = pokedex.TYPE_META[t];
+          return m ? (m.emoji + " " + m.ko) : t;
+        }).join(" · ");
+
+        document.getElementById("previewSvgWrap").innerHTML = chars.render(activeId, previewMood);
+        document.getElementById("previewBubble").textContent = chars.getRandomQuote(previewMood, 3, false, activeId);
+
+        const metaEl = document.getElementById("previewPokeMeta");
+        metaEl.innerHTML =
+          '<span class="num">#' + pokedex.pad3(p.id) + '</span>' +
+          '<span>' + p.name + '</span>' +
+          '<span style="opacity:0.75;font-size:0.72rem;">' + typeStr + '</span>';
+
+        // Mode toggle buttons & panels
+        document.querySelectorAll("#modeToggle .seg-btn").forEach(function (btn) {
+          const isMatch = btn.dataset.mode === characterMode;
+          btn.classList.toggle("active", isMatch && characterMode === "fixed");
+          btn.classList.toggle("active-blue", isMatch && characterMode === "random");
+        });
+        document.getElementById("fixedModePanel").classList.toggle("hidden", characterMode === "random");
+        document.getElementById("randomModePanel").classList.toggle("hidden", characterMode !== "random");
+
+        // Selected trigger bar
+        const fixedP = pokedex.getById(selectedPokemonId);
+        const fixedUrls = pokedex.getSpriteUrls(fixedP.id);
+        const thumb = document.getElementById("selectedThumb");
+        thumb.dataset.t = "";
+        thumb.src = fixedUrls.local;
+        thumb.onerror = function () {
+          if (!thumb.dataset.t) {
+            thumb.dataset.t = "1";
+            thumb.src = fixedUrls.remote;
+          }
+        };
+        document.getElementById("selectedTitle").textContent = "#" + pokedex.pad3(fixedP.id) + " " + fixedP.name;
+
+        // Mood pills
+        document.querySelectorAll(".mood-pill").forEach(function (pill) {
+          pill.classList.toggle("active", pill.dataset.mood === previewMood);
+        });
+
+        renderQuickFavs();
+      }
+
+      function updateDayChips() {
+        document.querySelectorAll(".day-chip").forEach(function (chip) {
+          const d = parseInt(chip.dataset.day, 10);
+          chip.classList.toggle("active", workDays.has(d));
+        });
+      }
+
+      // Pokedex Modal logic
+      const modalEl = document.getElementById("pokedexModal");
+      const searchEl = document.getElementById("pokedexSearch");
+      const gridEl = document.getElementById("pokedexGrid");
+      const countEl = document.getElementById("pokedexCount");
+      const typeFiltersEl = document.getElementById("typeFilters");
+
+      function renderTypeFilters() {
+        typeFiltersEl.innerHTML = "";
+        TYPE_FILTER_ORDER.forEach(function (typeKey) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "type-chip" + (activeTypeFilter === typeKey ? " active" : "");
+          if (typeKey === "all") {
+            btn.textContent = "전체";
+          } else {
+            const m = pokedex.TYPE_META[typeKey];
+            btn.textContent = m ? (m.emoji + " " + m.ko) : typeKey;
+          }
+          btn.addEventListener("click", function () {
+            activeTypeFilter = typeKey;
+            renderTypeFilters();
+            renderPokedexGrid();
+          });
+          typeFiltersEl.appendChild(btn);
+        });
+      }
+
+      function renderPokedexGrid() {
+        const q = (searchEl.value || "").trim().toLowerCase();
+        const filtered = pokedex.LIST.filter(function (p) {
+          if (activeTypeFilter !== "all" && p.types.indexOf(activeTypeFilter) === -1) {
+            return false;
+          }
+          if (!q) return true;
+          const numStr = pokedex.pad3(p.id);
+          return (
+            p.name.toLowerCase().indexOf(q) !== -1 ||
+            p.en.toLowerCase().indexOf(q) !== -1 ||
+            numStr.indexOf(q) !== -1 ||
+            String(p.id) === q
+          );
+        });
+
+        countEl.textContent = filtered.length + "마리";
+        gridEl.innerHTML = "";
+
+        if (filtered.length === 0) {
+          gridEl.innerHTML = '<div class="pokedex-empty" style="grid-column:1/-1;">검색 결과가 없습니다. 다른 이름이나 도감번호를 입력해보세요!</div>';
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        filtered.forEach(function (p) {
+          const urls = pokedex.getSpriteUrls(p.id);
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "poke-card" + (p.id === selectedPokemonId ? " selected" : "");
+          card.dataset.id = String(p.id);
+
+          const typeBadges = p.types.map(function (t) {
+            const m = pokedex.TYPE_META[t];
+            return '<span class="poke-type-tag" style="color:' + (m ? m.color : "#cbd5e1") + ';">' + (m ? m.ko : t) + '</span>';
+          }).join("");
+
+          card.innerHTML =
+            '<span class="poke-card-num">#' + pokedex.pad3(p.id) + '</span>' +
+            '<div class="poke-card-img-box">' +
+              '<img class="poke-card-img" loading="lazy" src="' + urls.local + '" alt="' + p.name + '" ' +
+              'onerror="if(!this.dataset.t){this.dataset.t=1;this.src=\'' + urls.remote + '\';}" />' +
+            '</div>' +
+            '<div class="poke-card-name">' + p.name + '</div>' +
+            '<div class="poke-card-types">' + typeBadges + '</div>';
+
+          card.addEventListener("click", function () {
+            selectedPokemonId = p.id;
+            characterMode = "fixed";
+            closePokedex();
+            updateAllPreviewUI();
+          });
+          frag.appendChild(card);
+        });
+        gridEl.appendChild(frag);
+      }
+
+      function openPokedex() {
+        activeTypeFilter = "all";
+        searchEl.value = "";
+        renderTypeFilters();
+        renderPokedexGrid();
+        modalEl.classList.add("open");
+        setTimeout(function () {
+          const activeCard = gridEl.querySelector(".poke-card.selected");
+          if (activeCard) {
+            activeCard.scrollIntoView({ block: "center", behavior: "instant" });
+          }
+          searchEl.focus();
+        }, 30);
+      }
+
+      function closePokedex() {
+        modalEl.classList.remove("open");
+      }
+
+      // Event bindings
+      document.querySelectorAll("#modeToggle .seg-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          characterMode = btn.dataset.mode;
+          if (characterMode === "random") {
+            randomPreviewId = pokedex.getRandomId(randomPreviewId);
+          }
+          updateAllPreviewUI();
+        });
+      });
+
+      document.getElementById("btnOpenPokedex").addEventListener("click", openPokedex);
+      document.getElementById("btnClosePokedex").addEventListener("click", closePokedex);
+      modalEl.addEventListener("click", function (e) {
+        if (e.target === modalEl) closePokedex();
+      });
+      window.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && modalEl.classList.contains("open")) {
+          closePokedex();
+        }
+      });
+
+      searchEl.addEventListener("input", renderPokedexGrid);
+
+      document.getElementById("btnModalRandom").addEventListener("click", function () {
+        const randId = Math.floor(Math.random() * 151) + 1;
+        selectedPokemonId = randId;
+        characterMode = "fixed";
+        closePokedex();
+        updateAllPreviewUI();
+      });
+
+      document.getElementById("btnRerollPreview").addEventListener("click", function () {
+        randomPreviewId = pokedex.getRandomId(randomPreviewId);
+        updateAllPreviewUI();
+      });
+
+      document.querySelectorAll(".mood-pill").forEach(function (pill) {
+        pill.addEventListener("click", function () {
+          previewMood = pill.dataset.mood;
+          updateAllPreviewUI();
+        });
+      });
+
+      document.querySelectorAll(".day-chip").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          const d = parseInt(chip.dataset.day, 10);
+          if (workDays.has(d)) {
+            if (workDays.size > 1) workDays.delete(d);
+          } else {
+            workDays.add(d);
+          }
+          updateDayChips();
+        });
+      });
+
+      function collectConfig() {
+        return {
+          workStart: document.getElementById("workStart").value || "09:00",
+          workEnd: document.getElementById("workEnd").value || "18:00",
+          lunchStart: document.getElementById("lunchStart").value || "12:00",
+          lunchEnd: document.getElementById("lunchEnd").value || "13:00",
+          payday: Math.max(0, Math.min(31, parseInt(document.getElementById("payday").value, 10) || 0)),
+          character: selectedPokemonId === 133 ? "eevee" : (selectedPokemonId === 132 ? "ditto" : "pikachu"),
+          characterMode: characterMode,
+          pokemonId: selectedPokemonId,
+          spriteStyle: "pixel",
+          theme: document.getElementById("theme").value,
+          nickname: document.getElementById("nickname").value.trim(),
+          customMessage: document.getElementById("customMessage").value.trim(),
+          secondaryMode: document.getElementById("secondaryMode").value,
+          showSeconds: true,
+          showConfetti: document.getElementById("showConfetti").checked,
+          checkHolidays: document.getElementById("checkHolidays").checked,
+          adjustPaydayToBizDay: document.getElementById("adjustPaydayToBizDay").checked,
+          workDays: Array.from(workDays).sort()
+        };
+      }
+
+      function sendToHost(payload) {
+        if (window.chrome && window.chrome.webview) {
+          window.chrome.webview.postMessage(payload);
+        }
+      }
+
+      function showToast(text) {
+        const el = document.getElementById("toast");
+        el.textContent = text;
+        el.classList.add("show");
+        setTimeout(function () { el.classList.remove("show"); }, 2200);
+      }
+
+      let isInstalled = !!window.__SMARTSAVER_INSTALLED__;
+      const installBtn = document.getElementById("btnInstallToggle");
+
+      function updateInstallButton() {
+        if (!installBtn) return;
+        installBtn.classList.toggle("installed", isInstalled);
+        if (isInstalled) {
+          installBtn.textContent = "✅ 설치됨 · 해제";
+          installBtn.title = "클릭하면 윈도우 화면 보호기 등록과 단축키를 해제합니다";
+        } else {
+          installBtn.textContent = "📥 화면보호기 설치";
+          installBtn.title = "윈도우 기본 화면 보호기로 등록하고 Ctrl+Alt+0 즉시 잠금 단축키를 생성합니다";
+        }
+      }
+
+      if (installBtn) {
+        installBtn.addEventListener("click", function () {
+          if (isInstalled) {
+            sendToHost({ action: "uninstall" });
+          } else {
+            sendToHost({ action: "install", config: collectConfig() });
+          }
+        });
+        updateInstallButton();
+      }
+
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.addEventListener("message", function (e) {
+          if (e.data === "saved") {
+            showToast("설정이 저장되었습니다! ✨");
+            return;
+          }
+          if (e.data && typeof e.data === "object" && e.data.type === "installStatus") {
+            isInstalled = !!e.data.installed;
+            updateInstallButton();
+            showToast(e.data.message || (isInstalled ? "화면 보호기 설치 완료!" : "화면 보호기 해제 완료"));
+          }
+        });
+      }
+
+      document.getElementById("btnSave").addEventListener("click", function () {
+        sendToHost({ action: "save", config: collectConfig() });
+      });
+
+      document.getElementById("btnPreview").addEventListener("click", function () {
+        const mood = document.getElementById("previewMoodSelect").value;
+        sendToHost({ action: "preview", config: collectConfig(), mood: mood });
+      });
+
+      document.getElementById("btnLockRun").addEventListener("click", function () {
+        const mood = document.getElementById("previewMoodSelect").value;
+        sendToHost({ action: "lock", config: collectConfig(), mood: mood });
+      });
+
+      document.getElementById("btnWinSettings").addEventListener("click", function () {
+        sendToHost({ action: "openWindowsSettings" });
+      });
+
+      document.getElementById("btnClose").addEventListener("click", function () {
+        sendToHost({ action: "close" });
+      });
+
+      function toMin(hm) {
+        const parts = (hm || "00:00").split(":");
+        return (parseInt(parts[0], 10) || 0) * 60 + (parseInt(parts[1], 10) || 0);
+      }
+
+      function pad2(n) { return n < 10 ? "0" + n : "" + n; }
+
+      function updateTimeHints() {
+        const ws = document.getElementById("workStart").value || "09:00";
+        const we = document.getElementById("workEnd").value || "18:00";
+        const ls = document.getElementById("lunchStart").value || "12:00";
+        const le = document.getElementById("lunchEnd").value || "13:00";
+
+        document.getElementById("hintWorkStart").textContent = "24H " + ws;
+        document.getElementById("hintWorkEnd").textContent = "24H " + we;
+        const hLs = document.getElementById("hintLunchStart");
+        const hLe = document.getElementById("hintLunchEnd");
+        hLs.textContent = "24H " + ls;
+        hLe.textContent = "24H " + le;
+
+        const warnBox = document.getElementById("lunchWarnBox");
+        const warnText = document.getElementById("lunchWarnText");
+        const fixBtn = document.getElementById("btnFixLunchAm");
+        const lsMin = toMin(ls);
+        const leMin = toMin(le);
+        const invalid = lsMin >= leMin;
+
+        hLs.classList.toggle("warn", invalid);
+        hLe.classList.toggle("warn", invalid);
+        warnBox.classList.toggle("show", invalid);
+
+        if (invalid) {
+          const lsHour = Math.floor(lsMin / 60);
+          const lsM = lsMin % 60;
+          if (lsHour >= 12 && ((lsHour - 12) * 60 + lsM) < leMin) {
+            const suggested = pad2(lsHour - 12) + ":" + pad2(lsM);
+            warnText.textContent = "⚠️ 점심 시작(" + ls + ")이 종료(" + le + ")보다 늦어요! (오전/오후 확인)";
+            fixBtn.textContent = "오전 " + suggested + "으로 수정";
+            fixBtn.style.display = "inline-block";
+            fixBtn.onclick = function () {
+              document.getElementById("lunchStart").value = suggested;
+              updateTimeHints();
+            };
+          } else {
+            warnText.textContent = "⚠️ 점심 시작(" + ls + ")이 종료(" + le + ")보다 늦습니다. 시간을 확인해주세요.";
+            fixBtn.style.display = "none";
+          }
+        }
+      }
+
+      ["workStart", "workEnd", "lunchStart", "lunchEnd"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", updateTimeHints);
+        document.getElementById(id).addEventListener("change", updateTimeHints);
+      });
+
+      updateAllPreviewUI();
+      updateDayChips();
+      updateTimeHints();
+    })();
+  </script>
+</body>
+</html>

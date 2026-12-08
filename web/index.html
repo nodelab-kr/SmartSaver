@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>스마트세이버 (SmartSaver)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="ambient-layer" id="ambientLayer">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+  <div class="confetti-layer" id="confettiLayer"></div>
+
+  <main class="stage" id="stage">
+    <header class="top-header">
+      <div class="date-line">
+        <span id="dateText">2026년 11월 30일 월요일</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span class="status-text" id="statusTitle">열심히 근무 중</span>
+      </div>
+      <div class="clock-display">
+        <span id="clockHM">00 : 00</span><span class="clock-seconds" id="clockSec"> : 00</span>
+      </div>
+    </header>
+
+    <section class="hero-section">
+      <div class="character-col">
+        <div class="character-wrap" id="characterWrap"></div>
+        <div class="character-caption" id="characterCaption"></div>
+      </div>
+
+      <div class="countdown-block">
+        <div class="countdown-title" id="countdownTitle">퇴근까지</div>
+        <div class="countdown-value" id="countdownValue">0시간 0분 0초</div>
+        <div class="quote-line" id="speechBubble">퇴근을 향해 열심히 달리는 중!</div>
+      </div>
+    </section>
+
+    <section class="progress-section" id="progressSection">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+      <div class="progress-meta">
+        <span id="tickStart">09:00</span>
+        <span class="progress-percent" id="progressPercent">0.0%</span>
+        <span id="tickEnd">18:00</span>
+      </div>
+    </section>
+
+    <section class="summary-bar" id="summaryBar"></section>
+
+    <div class="custom-message" id="customBanner"></div>
+
+    <section class="mini-secondary-panel">
+      <div class="mini-secondary-label" id="miniSecondaryLabel">퇴근까지</div>
+      <div class="mini-secondary-countdown" id="miniSecondaryCountdown">0시간 0분 0초</div>
+    </section>
+  </main>
+
+  <div class="footer-hint" id="footerHint">마우스를 움직이거나 아무 키나 누르면 해제됩니다</div>
+
+  <script src="holidays.js"></script>
+  <script src="pokedex.js"></script>
+  <script src="characters.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

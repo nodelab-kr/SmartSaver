@@ -1,0 +1,587 @@
+@font-face {
+  font-family: "Pretendard Variable";
+  font-weight: 45 920;
+  font-style: normal;
+  font-display: swap;
+  src: url("assets/fonts/PretendardVariable.woff2") format("woff2-variations"),
+       url("assets/fonts/PretendardVariable.woff2") format("woff2");
+}
+
+:root {
+  --bg-1: #090e1a;
+  --bg-2: #111c36;
+  --bg-3: #1e2952;
+  --text-main: #f8fafc;
+  --text-sub: #cbd5e1;
+  --text-muted: #8b9bb4;
+  --accent: #fbbf24;
+  --accent-2: #38bdf8;
+  --accent-glow: rgba(251, 191, 36, 0.24);
+  --progress-track: rgba(255, 255, 255, 0.1);
+  --progress-fill-1: #38bdf8;
+  --progress-fill-2: #fbbf24;
+  --divider: rgba(255, 255, 255, 0.14);
+}
+
+body.theme-cream {
+  --bg-1: #fff9f2;
+  --bg-2: #fff1e0;
+  --bg-3: #fef3c7;
+  --text-main: #1e293b;
+  --text-sub: #475569;
+  --text-muted: #788496;
+  --accent: #ea580c;
+  --accent-2: #0284c7;
+  --accent-glow: rgba(234, 88, 12, 0.16);
+  --progress-track: rgba(15, 23, 42, 0.09);
+  --progress-fill-1: #fb923c;
+  --progress-fill-2: #f43f5e;
+  --divider: rgba(15, 23, 42, 0.12);
+}
+
+body.theme-sunset {
+  --bg-1: #161336;
+  --bg-2: #4c1d24;
+  --bg-3: #831843;
+  --text-main: #fff7ed;
+  --text-sub: #fed7aa;
+  --text-muted: #e5b896;
+  --accent: #fde047;
+  --accent-2: #fb7185;
+  --accent-glow: rgba(253, 224, 71, 0.24);
+  --progress-track: rgba(255, 255, 255, 0.12);
+  --progress-fill-1: #fb7185;
+  --progress-fill-2: #fde047;
+  --divider: rgba(255, 247, 237, 0.16);
+}
+
+body.theme-neon {
+  --bg-1: #030712;
+  --bg-2: #0b132b;
+  --bg-3: #1b1846;
+  --text-main: #f0f9ff;
+  --text-sub: #bae6fd;
+  --text-muted: #6ea8cc;
+  --accent: #22d3ee;
+  --accent-2: #e879f9;
+  --accent-glow: rgba(34, 211, 238, 0.28);
+  --progress-track: rgba(56, 189, 248, 0.14);
+  --progress-fill-1: #22d3ee;
+  --progress-fill-2: #e879f9;
+  --divider: rgba(186, 230, 253, 0.16);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: "Pretendard Variable", "Pretendard", "SUIT", "Malgun Gothic", "Segoe UI", system-ui, sans-serif;
+  color: var(--text-main);
+  background: radial-gradient(circle at 50% 24%, var(--bg-3) 0%, var(--bg-2) 50%, var(--bg-1) 100%);
+  transition: background 1.2s ease, color 0.6s ease;
+  cursor: none;
+}
+
+/* Soft ambient background glow */
+.ambient-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(110px);
+  opacity: 0.16;
+  animation: orbDrift 24s ease-in-out infinite alternate;
+}
+
+body.theme-cream .orb {
+  opacity: 0.18;
+}
+
+.orb-1 {
+  width: 42vw;
+  height: 42vw;
+  background: var(--accent-2);
+  top: -16vw;
+  left: -10vw;
+}
+
+.orb-2 {
+  width: 38vw;
+  height: 38vw;
+  background: var(--accent);
+  bottom: -16vw;
+  right: -10vw;
+  animation-delay: -9s;
+}
+
+@keyframes orbDrift {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(3vw, 2vh) scale(1.08); }
+}
+
+/* Confetti Layer (after work / weekend only) */
+.confetti-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 2;
+  display: none;
+}
+
+.confetti-layer.active {
+  display: block;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -20px;
+  width: 8px;
+  height: 14px;
+  border-radius: 3px;
+  opacity: 0.72;
+  animation: confettiFall var(--fall-dur, 5s) linear infinite;
+}
+
+@keyframes confettiFall {
+  0% { transform: translateY(-20px) rotate(0deg); opacity: 0.78; }
+  100% { transform: translateY(108vh) rotate(540deg); opacity: 0.15; }
+}
+
+/* Main Stage (Burn-in shift wrapper) */
+.stage {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(24px, 3.8vh, 42px);
+  padding: clamp(24px, 5vw, 64px);
+  transition: transform 3.8s ease-in-out;
+}
+
+/* 1. Top Date & Clock */
+.top-header {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.2vh, 14px);
+}
+
+.date-line {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 12px;
+  font-size: clamp(0.95rem, 1.35vw, 1.18rem);
+  font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+}
+
+#dateText {
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  font-weight: 600;
+  color: var(--text-sub);
+  letter-spacing: -0.01em;
+}
+
+.date-line .sep {
+  opacity: 0.4;
+}
+
+.status-text {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.clock-display {
+  font-size: clamp(4.2rem, 10.5vw, 8.4rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-main);
+}
+
+.clock-seconds {
+  font-size: 0.34em;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-left: 0.08em;
+  letter-spacing: 0;
+  white-space: pre;
+  vertical-align: baseline;
+}
+
+/* 2. Centerpiece: Character + Countdown (Cardless) */
+.hero-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(24px, 3.6vw, 48px);
+  max-width: min(780px, 90vw);
+}
+
+.character-col {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.character-wrap {
+  flex: 0 0 auto;
+  width: clamp(142px, 15vw, 184px);
+  height: clamp(142px, 15vw, 184px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.24));
+  animation: charFloat 3.4s ease-in-out infinite;
+}
+
+body.theme-cream .character-wrap {
+  filter: drop-shadow(0 10px 18px rgba(15, 23, 42, 0.14));
+}
+
+.character-wrap.mood-before_work {
+  animation: charSleepyBob 4.2s ease-in-out infinite;
+}
+
+.character-wrap.mood-almost_done {
+  animation: charHypeBounce 0.9s ease-in-out infinite;
+}
+
+.character-wrap.mood-after_work,
+.character-wrap.mood-weekend {
+  animation: charPartyBounce 1.5s ease-in-out infinite;
+}
+
+.character-wrap.swapping {
+  animation: pokeSwapPop 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes pokeSwapPop {
+  0% { opacity: 0; transform: scale(0.84) translateY(8px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.poke-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.poke-img {
+  display: block;
+  width: 92%;
+  height: 92%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.poke-stage.style-pixel .poke-img {
+  width: auto;
+  height: auto;
+  min-width: 56%;
+  max-width: 82%;
+  max-height: 82%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.poke-prop-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.character-caption {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  opacity: 0.74;
+  letter-spacing: 0.01em;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.character-caption .cap-num {
+  opacity: 0.68;
+  font-variant-numeric: tabular-nums;
+}
+
+.character-caption .cap-rand {
+  opacity: 0.72;
+  font-size: 0.72rem;
+}
+
+.countdown-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.countdown-title {
+  font-size: clamp(0.9rem, 1.15vw, 1.05rem);
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+}
+
+.countdown-value {
+  font-size: clamp(2.1rem, 4.4vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.quote-line {
+  margin-top: 4px;
+  font-size: clamp(0.88rem, 1.1vw, 1rem);
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--text-sub);
+  opacity: 0.82;
+  max-width: 390px;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.quote-line.fading {
+  opacity: 0;
+  transform: translateY(-3px);
+}
+
+/* 3. Slim Progress Gauge */
+.progress-section {
+  width: min(560px, 84vw);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.progress-section.hidden {
+  display: none;
+}
+
+.progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--progress-track);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--progress-fill-1), var(--progress-fill-2));
+  box-shadow: 0 0 14px var(--accent-glow);
+  transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-percent {
+  font-weight: 700;
+  color: var(--text-sub);
+}
+
+/* 4. Bottom One-Line Summary */
+.summary-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 0;
+  font-size: clamp(0.86rem, 1.05vw, 0.96rem);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-bar:empty {
+  display: none;
+}
+
+.summary-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.summary-item + .summary-item::before {
+  content: "·";
+  margin: 0 14px;
+  opacity: 0.4;
+}
+
+.summary-val {
+  color: var(--text-sub);
+  font-weight: 700;
+}
+
+/* Optional Custom Message */
+.custom-message {
+  display: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-sub);
+  opacity: 0.72;
+  text-align: center;
+  max-width: min(560px, 84vw);
+  margin-top: -12px;
+}
+
+.custom-message.visible {
+  display: block;
+}
+
+/* Subtle bottom hint */
+.footer-hint {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 22px;
+  z-index: 1;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  opacity: 0.38;
+  letter-spacing: 0.01em;
+  pointer-events: none;
+}
+
+/* Secondary Monitor Mini Mode */
+body.role-mini .hero-section,
+body.role-mini .progress-section,
+body.role-mini .summary-bar,
+body.role-mini .custom-message {
+  display: none;
+}
+
+body.role-mini .mini-secondary-panel {
+  display: flex;
+}
+
+.mini-secondary-panel {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.mini-secondary-label {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.mini-secondary-countdown {
+  font-size: clamp(1.6rem, 3.2vw, 2.5rem);
+  font-weight: 800;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Character & Prop Animations */
+@keyframes charFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes charSleepyBob {
+  0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+  50% { transform: translateY(-4px) rotate(1.5deg); }
+}
+
+@keyframes charHypeBounce {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-11px) scale(1.03); }
+}
+
+@keyframes charPartyBounce {
+  0%, 100% { transform: translateY(0px) rotate(-2deg); }
+  50% { transform: translateY(-10px) rotate(2deg); }
+}
+
+.steam-1, .steam-2 {
+  animation: steamRise 2.2s ease-in-out infinite;
+}
+.steam-2 { animation-delay: 0.7s; }
+
+@keyframes steamRise {
+  0% { transform: translateY(2px); opacity: 0.2; }
+  50% { transform: translateY(-5px); opacity: 0.9; }
+  100% { transform: translateY(-11px); opacity: 0; }
+}
+
+.prop-zzz, .prop-music, .prop-sparkle, .prop-party, .prop-hype {
+  animation: propFloat 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes propFloat {
+  0% { transform: translateY(0px); }
+  100% { transform: translateY(-7px); }
+}
+
+.prop-sweat {
+  animation: sweatDrop 1.8s ease-in infinite;
+}
+
+@keyframes sweatDrop {
+  0% { transform: translateY(-4px); opacity: 0.2; }
+  40% { opacity: 1; }
+  100% { transform: translateY(8px); opacity: 0; }
+}
+
+@media (max-width: 680px) {
+  .hero-section {
+    flex-direction: column;
+    gap: 18px;
+  }
+  .countdown-block {
+    align-items: center;
+    text-align: center;
+  }
+}

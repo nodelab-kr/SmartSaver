@@ -1,0 +1,61 @@
+name: Release SmartSaver
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build single-file SmartSaver.exe
+        shell: pwsh
+        run: |
+          .\build.ps1
+          if (-not (Test-Path "dist\SmartSaver.exe")) {
+            throw "dist\SmartSaver.exe was not generated."
+          }
+
+      - name: Prepare release notes
+        shell: pwsh
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $exe = Get-Item "dist\SmartSaver.exe"
+          $sizeMB = [Math]::Round($exe.Length / 1MB, 2)
+          $sha256 = (Get-FileHash -Path $exe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+
+          $notes = @'
+          ## 🐾 스마트세이버 (SmartSaver) __TAG__
+
+          1세대 포켓몬 151마리(움직이는 도트)가 날짜·시간·퇴근까지 남은 시간을 알려주는 Windows 커스텀 화면 보호기입니다.
+
+          ### 📦 다운로드 및 실행
+          - 아래 첨부된 **`SmartSaver.exe`** (__SIZE__ MB) 하나만 받아서 더블클릭하면 별도 설치 없이 바로 실행됩니다.
+          - 설정 화면 우측 상단의 **`📥 화면보호기 설치`** 버튼을 누르면 Windows 기본 화면 보호기 등록 및 `Ctrl + Alt + 0` 즉시 잠금 단축키가 자동 설정됩니다.
+          - **요구 사항**: Windows 10 / 11 (x64), Microsoft Edge WebView2 런타임 (Windows 11 기본 내장)
+
+          ### 🔐 파일 검증 (SHA-256)
+          ```text
+          __SHA256__  SmartSaver.exe
+          ```
+
+          ---
+          > ⚠️ 비공식 무료·비상업적 팬 프로젝트입니다. 포켓몬 관련 명칭 및 도트 스프라이트의 권리는 © Nintendo / Creatures Inc. / GAME FREAK inc. / The Pokémon Company에 있습니다.
+          '@
+          $notes = $notes.Replace("__TAG__", $tag).Replace("__SIZE__", "$sizeMB").Replace("__SHA256__", $sha256)
+          [System.IO.File]::WriteAllText("release_notes.md", $notes, (New-Object System.Text.UTF8Encoding($false)))
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          gh release create $tag "dist\SmartSaver.exe" --title "SmartSaver $tag" --notes-file "release_notes.md"
